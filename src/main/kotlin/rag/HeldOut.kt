@@ -17,8 +17,11 @@ data class CaseResult(val case: HeldOutCase, val rank: Int?, val answer: Answer,
  * "INR 5,000" occur in several policies. It also scores the final answer, not only retrieval.
  */
 object HeldOut {
-    fun cases(): List<HeldOutCase> =
-        (HeldOut::class.java.getResourceAsStream("/heldout.tsv") ?: error("missing heldout.tsv"))
+    fun cases(): List<HeldOutCase> = read("heldout.tsv")
+    fun devCases(): List<HeldOutCase> = read("dev.tsv")
+
+    private fun read(file: String): List<HeldOutCase> =
+        (HeldOut::class.java.getResourceAsStream("/$file") ?: error("missing $file"))
             .bufferedReader().readLines()
             .filter { it.isNotBlank() && !it.startsWith("#") }
             .map { l ->
@@ -70,6 +73,12 @@ object HeldOut {
     fun failures(rs: List<CaseResult>): String = rs
         .filter { it.outcome != Outcome.CORRECT && it.outcome != Outcome.CORRECT_REFUSAL }
         .joinToString("\n") { "  ${it.outcome} rank=${it.rank ?: "-"} cov=${"%.2f".format(it.answer.coverage)} | ${it.case.question} -> ${it.answer.text.take(110)}" }
+
+    /** [embedder] must be a real sentence model; see the neural module. */
+    fun semanticPipeline(chunks: List<Chunk>, embedder: Embedder): Pipeline {
+        val r = VectorRetriever(chunks, embedder)
+        return Pipeline("MiniLM", r, SemanticAnswerer(r, embedder)::ask)
+    }
 
     fun lexicalPipelines(chunks: List<Chunk>): List<Pipeline> {
         val bm25 = Bm25Retriever(chunks); val vec = VectorRetriever(chunks, HashingEmbedder())
