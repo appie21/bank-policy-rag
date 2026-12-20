@@ -1,46 +1,45 @@
 # bank-policy-rag
 
-Citation-grounded retrieval over a bank policy document, in pure Kotlin/JVM with no runtime dependencies and no LLM.
+Citation-grounded retrieval over bank policy documents in Kotlin/JVM. There is no LLM: it quotes the policy, cites the section, and refuses when the evidence is weak.
 
 ## What it does
 - Heading-aware chunking of policy text
-- BM25 plus a hashed-vector index, merged with reciprocal rank fusion
-- Extractive answers that cite the chunks they came from
-- A coverage gate: out-of-scope questions are refused instead of answered
+- **Core (no dependencies):** BM25 plus a hashed-vector index, merged with reciprocal rank fusion, and a word-overlap refusal gate
+- **`neural` module:** all-MiniLM-L6-v2 sentence embeddings running in-process on ONNX Runtime, and a similarity-based refusal gate
 
 ## Run
 ```
 .\gradlew.bat test
-.\gradlew.bat run "--args=ask <your question>"
-.\gradlew.bat run "--args=eval"
-.\gradlew.bat run "--args=heldout"
+.\gradlew.bat :run "--args=ask <your question>"
+.\gradlew.bat :neural:neural "--args=ask <your question>"
+.\gradlew.bat :neural:neural "--args=heldout"
 ```
-(On macOS/Linux use `./gradlew`.) The first word of `--args` must be a command: `ask`, `eval` or `heldout`.
+(On macOS/Linux use `./gradlew`.) Core commands: `ask`, `eval`, `heldout`. Neural commands: `ask`, `tune`, `dev`, `heldout`. The first neural run downloads the model (about 90 MB) from Maven Central.
 
-## Results
+## Results on 50 held-out questions
+40 are covered by the policy and 10 are not.
 
-### Held-out set (50 questions)
 | Pipeline | hit@1 | hit@3 | Correct answer | Wrong answer | Wrongly refused | Out-of-scope refused |
 |---|---|---|---|---|---|---|
 | BM25 | 28/40 | 32/40 | 20/40 | 4/40 | 16/40 | 7/10 |
 | Hashed vector | 24/40 | 30/40 | 18/40 | 2/40 | 20/40 | 8/10 |
-| Hybrid (default) | 27/40 | 30/40 | 19/40 (95% CI 32-62%) | 4/40 | 17/40 | 7/10 |
+| Hybrid | 27/40 | 30/40 | 19/40 | 4/40 | 17/40 | 7/10 |
+| **MiniLM** | **38/40** | **39/40** | **26/40** (95% CI 49-77%) | **1/40** | **13/40** | **9/10** |
 
-Hybrid by question type: direct wording 12/14, paraphrased 4/19, scenario 3/7.
+- **Lexical search broke on rewording.** Hybrid answered 12 of 14 directly worded questions but 4 of 19 paraphrased ones. "Abroad" does not match "international".
+- **Embeddings fixed retrieval.** Paraphrased questions went from 10/19 to 18/19 on hit@1.
+- **Refusal is now the bottleneck.** The right passage ranks first for 38 questions, but only 26 are answered. One similarity threshold cannot cleanly separate "covered, worded differently" from "related, but not covered".
+- **The threshold is deliberately strict.** It trades missed answers for fewer wrong ones.
+- **Known failure:** "What is the home loan interest rate?" is still answered with the personal loan rate.
 
-What this shows:
-- **Wording is the weak point.** Both indexes are lexical, so "abroad" does not match "international".
-- **The coverage gate costs more than retrieval does.** The right passage was in the top 3 for 30 questions, but only 19 were answered correctly. The gate counts shared words, so it refuses paraphrases.
-- **The gate also lets near misses through.** It answered the home loan rate question with the personal loan rate.
-- **Hybrid did not beat BM25 here.** Two lexical signals add little to each other.
+### How it was measured
+- The 50 questions were committed before any run. The threshold (0.55) was fixed on a separate 85-question development set, by a rule in `Tuning`, and committed before the MiniLM held-out run.
+- A correct answer must contain the expected phrase and cite the expected section.
+- The development questions were written after the first lexical held-out results were known, so the two sets are separate but not fully independent. Questions were drafted with AI help from the policy text, not collected from users.
+- 50 questions is a small sample. Read the intervals, not just the counts.
 
-A correct answer must contain the expected phrase and cite the expected section. The questions were drafted with AI help by reading the policy text, and were committed before the first run. The retriever has not been tuned on them. Per-question failures: `run "--args=heldout"`.
-
-### Development set (25 questions)
-hit@3 1.00, out-of-scope refused 5/5, wrongly refused 2/20. This set was used while developing, so it is a sanity check only.
-
-### Next
-Implement `Embedder` with a neural sentence model, replace the word-overlap gate, and choose its threshold on a larger development set. Then run the held-out set once more.
+## Next
+Add an LLM step that decides whether the retrieved passage answers the question, and measure it on a fresh held-out set.
 
 ## Notes
-Personal project. All data is synthetic; no real bank documents are included. 19 unit tests.
+Personal project. All data is synthetic; no real bank documents are included.
