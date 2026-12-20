@@ -4,7 +4,7 @@ import kotlin.math.ln
 
 data class Hit(val chunk: Chunk, val score: Double)
 
-interface Retriever { fun search(query: String, k: Int): List<Hit> }
+fun interface Retriever { fun search(query: String, k: Int): List<Hit> }
 
 /** Okapi BM25 over chunk text. */
 class Bm25Retriever(private val chunks: List<Chunk>, private val k1: Double = 1.5, private val b: Double = 0.75) : Retriever {
