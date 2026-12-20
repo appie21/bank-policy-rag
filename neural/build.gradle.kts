@@ -9,6 +9,9 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     implementation(project(":"))
     implementation("dev.langchain4j:langchain4j-embeddings-all-minilm-l6-v2:1.25.0-beta35")
+    // Newer ONNX Runtime builds need a newer msvcp140.dll than some Windows JDKs bundle, and then fail with
+    // "DLL initialization routine failed". 1.17.3 predates that and has every API LangChain4j uses here.
+    implementation("com.microsoft.onnxruntime:onnxruntime") { version { strictly("1.17.3") } }
     testImplementation(kotlin("test"))
 }
 
