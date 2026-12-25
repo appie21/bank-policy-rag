@@ -18,6 +18,8 @@ data class CaseResult(val case: HeldOutCase, val rank: Int?, val answer: Answer,
  */
 object HeldOut {
     fun cases(): List<HeldOutCase> = read("heldout.tsv")
+    /** Written and committed before the reranker. The first set had already been looked at by then. */
+    fun secondCases(): List<HeldOutCase> = read("heldout2.tsv")
     fun devCases(): List<HeldOutCase> = read("dev.tsv")
 
     private fun read(file: String): List<HeldOutCase> =

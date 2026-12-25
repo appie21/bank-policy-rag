@@ -12,3 +12,4 @@ dump.json
 local.properties
 test.log
 try.*
+models/

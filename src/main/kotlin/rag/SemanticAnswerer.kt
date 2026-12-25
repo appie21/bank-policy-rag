@@ -49,10 +49,14 @@ object Tuning {
     data class Point(val threshold: Double, val correct: Int, val wrong: Int, val wronglyRefused: Int, val correctRefusals: Int, val score: Double)
 
     /** Score = right answers on covered questions + refusals on uncovered ones, each as a share, equally weighted. */
-    fun sweep(retriever: Retriever, embedder: Embedder, dev: List<HeldOutCase>): List<Point> {
-        val open = HeldOut.run(Pipeline("ungated", retriever, SemanticAnswerer(retriever, embedder, -1.0)::ask), dev)
+    fun sweep(retriever: Retriever, embedder: Embedder, dev: List<HeldOutCase>): List<Point> =
+        sweep(Pipeline("ungated", retriever, SemanticAnswerer(retriever, embedder, -1.0)::ask), dev, (20..80).map { it / 100.0 })
+
+    /** [ungated] must answer every question; each threshold is then applied to the evidence score it reports. */
+    fun sweep(ungated: Pipeline, dev: List<HeldOutCase>, thresholds: List<Double>): List<Point> {
+        val open = HeldOut.run(ungated, dev)
         val (covered, uncovered) = open.partition { it.case.gold != null }
-        return (20..80).map { it / 100.0 }.map { t ->
+        return thresholds.map { t ->
             val answered = covered.filter { it.answer.coverage >= t }
             val correct = answered.count { it.outcome == Outcome.CORRECT }
             val refusals = uncovered.count { it.answer.coverage < t }

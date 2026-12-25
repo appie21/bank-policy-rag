@@ -20,7 +20,7 @@ tasks.test { useJUnitPlatform(); testLogging { events("passed", "failed"); showS
 // Named "neural", not "run", so the root project's `run` task keeps working on its own.
 tasks.register<JavaExec>("neural") {
     group = "application"
-    description = "ask <question> | tune | heldout, using the MiniLM model"
+    description = "ask <question> | tune | dev | heldout | rerank, using the MiniLM models"
     mainClass.set("neural.MainKt")
     classpath = sourceSets["main"].runtimeClasspath
 }

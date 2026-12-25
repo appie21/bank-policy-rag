@@ -14,7 +14,7 @@ Citation-grounded retrieval over bank policy documents in Kotlin/JVM. There is n
 .\gradlew.bat :neural:neural "--args=ask <your question>"
 .\gradlew.bat :neural:neural "--args=heldout"
 ```
-(On macOS/Linux use `./gradlew`.) Core commands: `ask`, `eval`, `heldout`. Neural commands: `ask`, `tune`, `dev`, `heldout`. The first neural run downloads the model (about 90 MB) from Maven Central.
+(On macOS/Linux use `./gradlew`.) Core commands: `ask`, `eval`, `heldout`. Neural commands: `ask`, `tune`, `dev`, `heldout`, `rerank`. The first neural run downloads the model (about 90 MB) from Maven Central.
 
 ## Results on 50 held-out questions
 40 are covered by the policy and 10 are not.
@@ -38,8 +38,15 @@ Citation-grounded retrieval over bank policy documents in Kotlin/JVM. There is n
 - The development questions were written after the first lexical held-out results were known, so the two sets are separate but not fully independent. Questions were drafted with AI help from the policy text, not collected from users.
 - 50 questions is a small sample. Read the intervals, not just the counts.
 
-## Next
-Add an LLM step that decides whether the retrieved passage answers the question, and measure it on a fresh held-out set.
+## Next: reranking, built but not yet measured
+Refusal is the bottleneck, so the `rerank` command adds a cross-encoder (ms-marco-MiniLM-L6-v2) that reads the question and a section together. It reorders the top 10 sections, and its score replaces the similarity threshold as the test for refusing.
+```
+.\gradlew.bat :neural:neural "--args=rerank"
+```
+- It compares three versions: MiniLM alone, MiniLM with reranking and the old threshold, and reranking with the new score gate.
+- **The threshold is chosen in code** on the development set, by the same rule as before, and then applied to both held-out sets in the same run.
+- **A second held-out set** (36 covered questions, 12 not covered) was committed before the reranker was written, because the first set's failures had already been studied. It was drafted by an AI assistant that had read the policy and the earlier results, so it is new but not independent.
+- The first run downloads about 91 MB from Hugging Face. On Windows, `rerank-eval.cmd` runs the tests and this eval.
 
 ## Notes
 Personal project. All data is synthetic; no real bank documents are included.
