@@ -1,0 +1,50 @@
+# Second held-out set. Frozen before the reranker was written or run: do not tune on it.
+# type<TAB>question<TAB>gold section<TAB>gold phrase inside that section ("-" = not covered by the policy, must be refused)
+direct	What does an additional cheque leaf cost?	Cheque book	INR 4 per leaf
+direct	How long does the bank take to give provisional credit on a dispute?	Chargeback timelines	within 10 working days
+direct	How long is a card blocked after three wrong PINs?	Card PIN	for 24 hours
+direct	From what hour does video KYC start?	Video KYC	9 AM to 9 PM
+direct	What is the charge for a failed auto debit instruction?	Missed EMI	INR 500 per instance
+direct	What is the upper limit on a personal loan amount?	Interest and fees	INR 25,00,000
+direct	At what age does a minor account become a regular account?	Minor accounts	at age 18
+direct	What is the most a demand draft fee can be?	Demand draft	INR 15,000 per draft
+paraphrase	The lady at the counter says I forgot to update my identity papers. Can that stop money leaving my account?	Periodic re-KYC	restrictions on debits
+paraphrase	I spotted a purchase I never made and waited six days to call. What is the most I am on the hook for?	Reporting unauthorised transactions	limited to INR 10,000
+paraphrase	My handbag was stolen with my card in it. What number of digits do I text to shut it off?	Blocking a card	last four digits of the card
+paraphrase	I found the card I froze last week. Can I switch it back on?	Blocking a card	cannot be unblocked
+paraphrase	The shop charged me twice two months ago. Is it too late to fight it?	Chargeback timelines	within 60 days of the statement date
+paraphrase	My card gets declined in Singapore. Is something switched off?	International usage	disabled by default
+paraphrase	How often can I take money out at your own machines before you charge me?	ATM withdrawals	five free transactions per month
+paraphrase	I live in a small town. How many free withdrawals do I get at a rival bank's machine?	ATM withdrawals	five elsewhere
+paraphrase	I dropped below ten thousand rupees this month. What will you take from me?	Savings account minimum balance	INR 150 per month
+paraphrase	My employer pays me here every month. Must I still keep money in the account?	Savings account minimum balance	Salary accounts are exempt
+paraphrase	I gave a tradesman a cheque and changed my mind. What is the fee to halt it?	Cheque book	INR 100 per instruction
+paraphrase	The date on my card has passed. Will you bill me for the next one?	Debit card replacement	for a card that expired is free
+paraphrase	Could my brother sit in on the camera check in my place?	Video KYC	by the account holder personally
+paraphrase	My son is twelve. How much can he take out in a day?	Minor accounts	INR 2,000
+paraphrase	I moved flats and sent you the proof. When will you show the new place?	Address change	within 3 working days
+paraphrase	I am 58 and want five years to repay. Is there an age ceiling?	Eligibility	between 21 and 60 years old
+paraphrase	I have been working for eight months. Will you lend to me?	Eligibility	at least 1 year of work experience
+paraphrase	I came into some money. How many instalments must I have paid before I can put it towards the loan?	Prepayment and foreclosure	after 6 EMIs
+paraphrase	I want to clear my whole loan in month nine. What does that cost?	Prepayment and foreclosure	2% of the outstanding principal
+paraphrase	The money vanished from my UPI but the grocer got nothing. Do I just wait?	Failed transactions	within 5 working days
+paraphrase	It has been two weeks and my bounced UPI money is still missing. What do you owe me?	Failed transactions	INR 100 per day
+paraphrase	Someone says I must type my PIN to collect a prize. Is that true?	Collect request fraud	it never receives it
+paraphrase	I switched phone numbers today. When can I pay by UPI again?	Changing the mobile number	for 48 hours
+paraphrase	I want to send my landlord 40,000 but only added him this morning. Why does it fail?	Transaction limits	INR 5,000
+scenario	I need a draft for 6,000 rupees. What will you charge?	Demand draft	costs INR 50
+scenario	My score is 640. Does that hurt my loan chances?	Eligibility	700 or above
+scenario	You class me as high risk. When is my next identity refresh?	Periodic re-KYC	every 2 years
+scenario	I am paying 12,000 at a till by tapping. Will it ask for my PIN?	International usage	INR 5,000 per tap
+oos	What is the interest rate on a car loan?	-	-
+oos	How much does an IMPS transfer cost?	-	-
+oos	Is there a fee to close my savings account?	-	-
+oos	What credit score do I need for a credit card?	-	-
+oos	What does a replacement credit card cost?	-	-
+oos	Can I raise my UPI limit to five lakh?	-	-
+oos	How do I change the nominee on my account?	-	-
+oos	What are the branch opening hours?	-	-
+oos	How long does a foreign wire transfer take?	-	-
+oos	What documents do I need for a home loan?	-	-
+oos	Is there a penalty for breaking a fixed deposit early?	-	-
+oos	Do I need KYC to open a demat account?	-	-
